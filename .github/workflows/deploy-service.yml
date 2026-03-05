@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main 
-      - feat/cicd_pipeline # Triggers on merge/push to the main branch
+      - dev
   workflow_dispatch: # Allows manual triggering
 
 jobs:
@@ -99,7 +99,7 @@ jobs:
           SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
           SNOWFLAKE_WAREHOUSE: AI_CICD_WH
           SNOWFLAKE_DATABASE: AI_CICD
-          SNOWFLAKE_SCHEMA: AGENTIC_AI
+          SNOWFLAKE_SCHEMA: DEV_AGENTIC_AI
           SNOWFLAKE_ROLE: AI_CICD_RL
         run: |
           echo "Deploying ${{ matrix.component }} to Development..."
@@ -124,7 +124,10 @@ jobs:
             if [ -n "$file" ]; then
               echo "Running file: $file"
               snow sql --temporary-connection -f "$file" \
-                --variable ENV="DEV_" --enable-templating JINJA
+                --variable ENV="DEV_" \
+                --variable DATABASE="$SNOWFLAKE_DATABASE" \
+                --variable SCHEMA="$SNOWFLAKE_SCHEMA" \
+                --enable-templating JINJA
             fi
           done
       - name: Evaluate Component ${{ matrix.component }}
@@ -150,7 +153,7 @@ jobs:
           pip install snowflake-cli-labs
           sudo apt-get update && sudo apt-get install -y bc jq
 
-      - name: Deploy ${{ matrix.component }} to Development
+      - name: Deploy ${{ matrix.component }} to Test
         shell: bash
         env:
           SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
@@ -158,10 +161,10 @@ jobs:
           SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
           SNOWFLAKE_WAREHOUSE: AI_CICD_WH
           SNOWFLAKE_DATABASE: AI_CICD
-          SNOWFLAKE_SCHEMA: AGENTIC_AI
+          SNOWFLAKE_SCHEMA: TEST_AGENTIC_AI
           SNOWFLAKE_ROLE: AI_CICD_RL
         run: |
-          echo "Deploying ${{ matrix.component }} to Development..."
+          echo "Deploying ${{ matrix.component }} to Test..."
           snow connection test --temporary-connection
           # Get files for this specific component
           files_json='${{ needs.detect-changes.outputs.files }}'
@@ -183,7 +186,10 @@ jobs:
             if [ -n "$file" ]; then
               echo "Running file: $file"
               snow sql --temporary-connection -f "$file" \
-                --variable ENV="TEST_" --enable-templating JINJA
+                --variable ENV="TEST_" \
+                --variable DATABASE="$SNOWFLAKE_DATABASE" \
+                --variable SCHEMA="$SNOWFLAKE_SCHEMA" \
+                --enable-templating JINJA
             fi
           done
       - name: Evaluate Component ${{ matrix.component }}
@@ -208,7 +214,7 @@ jobs:
           pip install snowflake-cli-labs
           sudo apt-get update && sudo apt-get install -y bc jq
 
-      - name: Deploy ${{ matrix.component }} to Development
+      - name: Deploy ${{ matrix.component }} to Production
         shell: bash
         env:
           SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
@@ -219,7 +225,7 @@ jobs:
           SNOWFLAKE_SCHEMA: AGENTIC_AI
           SNOWFLAKE_ROLE: AI_CICD_RL
         run: |
-          echo "Deploying ${{ matrix.component }} to Development..."
+          echo "Deploying ${{ matrix.component }} to Production..."
           snow connection test --temporary-connection
           # Get files for this specific component
           files_json='${{ needs.detect-changes.outputs.files }}'
@@ -241,7 +247,10 @@ jobs:
             if [ -n "$file" ]; then
               echo "Running file: $file"
               snow sql --temporary-connection -f "$file" \
-                --variable ENV="" --enable-templating JINJA
+                --variable ENV="" \
+                --variable DATABASE="$SNOWFLAKE_DATABASE" \
+                --variable SCHEMA="$SNOWFLAKE_SCHEMA" \
+                --enable-templating JINJA
             fi
           done
       - name: Evaluate Component ${{ matrix.component }}

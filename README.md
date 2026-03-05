@@ -46,7 +46,7 @@ Run `setup.sql` in a Snowflake worksheet or via `snowsql`.
   - `AI_CICD.AGENTIC_AI.SNOWFLAKE_HOUSEKEEPING_AGENT` with tools: Cortex Search and Cortex Analyst (text-to-sql) over the staged semantic model
 - Creates the MCP Server and grants usage:
   - `SNOWFLAKE_HOUSEKEEPING_MCP_SERVER` and `GRANT USAGE` to `AI_CICD_RL`
-- ‼️ Important, the last command in the script will create a PAT token for use later. Please store this somewhere securely and locally for future use. If you lose it, you will need to create a new one.
+- ‼️ Important, the last command in the script will create a PAT token for use later. Please ensure that you copy this for use in a subsequent step. If you lose it, you will need to create a new one.
 
 Tip: If you want to use existing database/schema/warehouse names, adjust them in `setup.sql` before running (not recommended).
 
